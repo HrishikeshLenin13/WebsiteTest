@@ -29,3 +29,7 @@ Black text on white measures `21:1`; identical colors measure `1:1`. Threshold l
 - [Feature usage and API contracts](docs/RECENT_IMPROVEMENTS.md)
 - [Troubleshooting and recovery](docs/TROUBLESHOOTING.md)
 - [Contributor checks and change review](docs/CONTRIBUTOR_CHECKLIST.md)
+
+## Implementation notes
+
+See [November implementation improvements](docs/NOVEMBER_IMPROVEMENTS.md) for the tested API additions.

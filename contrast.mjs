@@ -48,3 +48,20 @@ export function contrastReport(colors, target='normalAA') {
 export function colorCss(colors) {
   return `color: ${normalizeHex(colors.foreground)};\nbackground-color: ${normalizeHex(colors.background)};`;
 }
+
+/** Least RGB-distance candidate on the black/white blend paths; null means fixed-background target is unreachable. */
+export function suggestForeground(foreground,background,target='normalAA') {
+  foreground=normalizeHex(foreground);background=normalizeHex(background);
+  if(meetsContrastTarget(foreground,background,target))return foreground;
+  const channels=[1,3,5].map(i=>parseInt(foreground.slice(i,i+2),16));
+  const candidates=[];
+  for(const end of [0,255]) {
+    const color=amount=>'#'+channels.map(c=>Math.round(c+(end-c)*amount/255).toString(16).padStart(2,'0')).join('');
+    if(!meetsContrastTarget(color(255),background,target))continue;
+    let low=0,high=255;
+    while(low<high){const mid=Math.floor((low+high)/2);if(meetsContrastTarget(color(mid),background,target))high=mid;else low=mid+1;}
+    const value=color(low);const distance=[1,3,5].reduce((sum,offset,index)=>sum+(parseInt(value.slice(offset,offset+2),16)-channels[index])**2,0);
+    candidates.push({value,distance});
+  }
+  return candidates.sort((a,b)=>a.distance-b.distance)[0]?.value??null;
+}
