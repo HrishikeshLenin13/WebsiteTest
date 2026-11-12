@@ -11,6 +11,7 @@ const target = document.querySelector('#target');
 const initial = parseColorHash(location.hash) ?? loadColors(storage);
 foreground.value = initial.foreground;
 background.value = initial.background;
+target.value = initial.target ?? 'normalAA';
 function render() {
   document.querySelector('#adjust-status').textContent='';
   const ratio = contrastRatio(foreground.value, background.value);
@@ -20,16 +21,17 @@ function render() {
   document.querySelector("#css-preview").textContent = colorCss({foreground:foreground.value,background:background.value});
   result.textContent = `${ratio.toFixed(2)}:1 — ${contrastLabel(ratio)}. AAA normal text: ${checks.normalAAA ? "pass" : "below threshold"}. Selected ${target.selectedOptions[0].text}: ${meetsContrastTarget(foreground.value,background.value,target.value) ? "pass" : "below threshold"}.`;
 }
+function replaceSharedHash() {
+  history.replaceState(null, '', colorHash({ foreground: foreground.value, background: background.value }, target.value));
+}
 function update() {
   render();
-  if (parseColorHash(location.hash)) history.replaceState(null, "", colorHash({foreground:foreground.value,background:background.value}));
+  if (parseColorHash(location.hash)) replaceSharedHash();
   saveColors(storage, { foreground: foreground.value, background: background.value });
 }
 foreground.addEventListener('input', update);
 background.addEventListener('input', update);
-document.querySelector('#share').addEventListener('click', () => {
-  history.replaceState(null, '', colorHash({foreground:foreground.value,background:background.value}));
-});
+document.querySelector('#share').addEventListener('click', replaceSharedHash);
 document.querySelector('#swap').addEventListener('click', () => {
   const next = swapColors({ foreground: foreground.value, background: background.value });
   foreground.value = next.foreground; background.value = next.background; update();
@@ -50,12 +52,16 @@ window.addEventListener('hashchange', () => {
   if (!pair) return;
   foreground.value = pair.foreground;
   background.value = pair.background;
+  target.value = pair.target ?? 'normalAA';
   render();
   saveColors(storage, pair);
 });
 
 document.querySelector('#suggest').addEventListener('click', () => { foreground.value = readableForeground(background.value); update(); });
-target.addEventListener('change', render);
+target.addEventListener('change', () => {
+  render();
+  if (parseColorHash(location.hash)) replaceSharedHash();
+});
 
 document.querySelector('#download').addEventListener('click', () => {
   const report=contrastReport({foreground:foreground.value,background:background.value},target.value);
