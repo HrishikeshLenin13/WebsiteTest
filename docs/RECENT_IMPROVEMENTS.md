@@ -15,7 +15,7 @@ console.log(parseColorHash(colorHash({foreground:'#112233',background:'#ffffff'}
 
 - Hex shorthand is expanded to six lowercase digits. Color names and alpha channels are rejected.
 - Swap colors is reversible. AA and AAA checks use the same unrounded contrast ratio.
-- Share pair in URL writes a fragment, not a server request. A valid fragment takes precedence over saved preferences. Reset clears the shared pair fragment.
+- Share pair in URL writes a fragment, not a server request. A valid fragment takes precedence over saved preferences without overwriting them just by opening the link. Returning to the unshared URL restores the local workbench and its selected target. Reset clears the shared pair fragment.
 - Preference persistence allowlists foreground and background; blocked browser storage does not stop comparison.
 
 ## Source map

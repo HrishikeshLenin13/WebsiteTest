@@ -8,10 +8,17 @@ const background = document.querySelector('#background');
 const sample = document.querySelector('#sample');
 const result = document.querySelector('#result');
 const target = document.querySelector('#target');
-const initial = parseColorHash(location.hash) ?? loadColors(storage);
-foreground.value = initial.foreground;
-background.value = initial.background;
-target.value = initial.target ?? 'normalAA';
+let localColors = loadColors(storage);
+let localTarget = 'normalAA';
+
+function renderLocation() {
+  const shared = parseColorHash(location.hash);
+  const colors = shared ?? localColors;
+  foreground.value = colors.foreground;
+  background.value = colors.background;
+  target.value = shared ? shared.target ?? 'normalAA' : localTarget;
+  render();
+}
 function render() {
   document.querySelector('#adjust-status').textContent='';
   const ratio = contrastRatio(foreground.value, background.value);
@@ -27,7 +34,8 @@ function replaceSharedHash() {
 function update() {
   render();
   if (parseColorHash(location.hash)) replaceSharedHash();
-  saveColors(storage, { foreground: foreground.value, background: background.value });
+  localColors = { foreground: foreground.value, background: background.value };
+  saveColors(storage, localColors);
 }
 foreground.addEventListener('input', update);
 background.addEventListener('input', update);
@@ -37,30 +45,21 @@ document.querySelector('#swap').addEventListener('click', () => {
   foreground.value = next.foreground; background.value = next.background; update();
 });
 document.querySelector('#reset').addEventListener('click', () => {
-  const defaults = resetColors(storage);
+  localColors = resetColors(storage);
+  localTarget = target.value;
   history.replaceState(null, "", location.pathname + location.search);
-  foreground.value = defaults.foreground;
-  background.value = defaults.background;
-  render();
+  renderLocation();
 });
-render();
+renderLocation();
 
-// Fragment-only navigation does not reload this module. Honor shared links on
-// same-document navigation and browser back/forward as well as initial load.
-window.addEventListener('hashchange', () => {
-  const pair = parseColorHash(location.hash);
-  if (!pair) return;
-  foreground.value = pair.foreground;
-  background.value = pair.background;
-  target.value = pair.target ?? 'normalAA';
-  render();
-  saveColors(storage, pair);
-});
+// Navigation previews shared colors without overwriting local preferences.
+window.addEventListener('hashchange', renderLocation);
 
 document.querySelector('#suggest').addEventListener('click', () => { foreground.value = readableForeground(background.value); update(); });
 target.addEventListener('change', () => {
   render();
   if (parseColorHash(location.hash)) replaceSharedHash();
+  else localTarget = target.value;
 });
 
 document.querySelector('#download').addEventListener('click', () => {
