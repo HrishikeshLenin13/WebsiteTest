@@ -14,7 +14,9 @@ export function parseColorHash(hash) {
   try {
     const values = new URLSearchParams(hash.replace(/^#/, ''));
     if (values.getAll('fg').length !== 1 || values.getAll('bg').length !== 1) return null;
-    const pair = { foreground: normalizeHex(values.get('fg')), background: normalizeHex(values.get('bg')) };
+    const fg = values.get('fg'), bg = values.get('bg');
+    if (fg == null || bg == null || fg === '' || bg === '') return null;
+    const pair = { foreground: normalizeHex(fg), background: normalizeHex(bg) };
     const targets = values.getAll('target');
     if (targets.length === 1 && isTarget(targets[0])) pair.target = targets[0];
     return pair;
