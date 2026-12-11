@@ -35,3 +35,6 @@ Black text on white measures `21:1`; identical colors measure `1:1`. Threshold l
 ## Implementation notes
 
 See [November implementation improvements](docs/NOVEMBER_IMPROVEMENTS.md) for the tested API additions.
+
+Editing a palette opened from a share link updates that link without replacing
+the colors saved in your local workbench.

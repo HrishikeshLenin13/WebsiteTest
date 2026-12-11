@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { colorHash } from '../color-hash.mjs';
+import { colorHash, parseColorHash } from '../color-hash.mjs';
 
 test('shared URL navigation does not replace the unshared workspace', async (t) => {
   function element() {
@@ -55,6 +55,12 @@ test('shared URL navigation does not replace the unshared workspace', async (t) 
   win.dispatch('hashchange');
   assert.deepEqual(palette(), sharedColors);
   assert.equal(select('#target').value, 'normalAAA');
+  assert.deepEqual(JSON.parse(stored), ownColors);
+
+  select('#foreground').value = '#223344';
+  select('#foreground').dispatch('input');
+  assert.equal(palette().foreground, '#223344');
+  assert.equal(parseColorHash(loc.hash).foreground, '#223344');
   assert.deepEqual(JSON.parse(stored), ownColors);
 
   loc.hash = '';

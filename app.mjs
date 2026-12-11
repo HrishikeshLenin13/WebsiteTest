@@ -33,7 +33,10 @@ function replaceSharedHash() {
 }
 function update() {
   render();
-  if (parseColorHash(location.hash)) replaceSharedHash();
+  if (parseColorHash(location.hash)) {
+    replaceSharedHash();
+    return;
+  }
   localColors = { foreground: foreground.value, background: background.value };
   saveColors(storage, localColors);
 }
