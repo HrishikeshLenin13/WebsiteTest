@@ -8,7 +8,7 @@ test('shared URL navigation does not replace the unshared workspace', async (t) 
     return {
       style: {},
       addEventListener(type, handler) { handlers.set(type, handler); },
-      dispatch(type) { handlers.get(type)(); },
+      dispatch(type) { return handlers.get(type)(); },
       get selectedOptions() { return [{ text: this.value }]; },
     };
   }
@@ -27,11 +27,13 @@ test('shared URL navigation does not replace the unshared workspace', async (t) 
     getItem() { return stored; },
     setItem(_key, value) { stored = value; },
   };
-  const loc = { hash: '' };
+  const loc = { hash: '', href: 'https://example.com/workbench' };
+  let copied;
   const globals = {
     document: { querySelector: select },
     history: { replaceState(_state, _title, hash) { loc.hash = hash; } },
     location: loc,
+    navigator: { clipboard: { async writeText(link) { copied = link; } } },
     window: win,
   };
   for (const [key, value] of Object.entries(globals)) {
@@ -51,6 +53,11 @@ test('shared URL navigation does not replace the unshared workspace', async (t) 
     foreground: select('#foreground').value,
     background: select('#background').value,
   });
+  await select('#copy-link').dispatch('click');
+  assert.equal(loc.hash, '');
+  assert.deepEqual(parseColorHash(new URL(copied).hash), { ...ownColors, target: 'largeAA' });
+  assert.equal(select('#share-status').textContent, 'Share link copied.');
+
   loc.hash = colorHash(sharedColors, 'normalAAA');
   win.dispatch('hashchange');
   assert.deepEqual(palette(), sharedColors);

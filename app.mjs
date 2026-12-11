@@ -43,6 +43,17 @@ function update() {
 foreground.addEventListener('input', update);
 background.addEventListener('input', update);
 document.querySelector('#share').addEventListener('click', replaceSharedHash);
+document.querySelector('#copy-link').addEventListener('click', async () => {
+  const link = new URL(location.href);
+  link.hash = colorHash({ foreground: foreground.value, background: background.value }, target.value);
+  const status = document.querySelector('#share-status');
+  try {
+    await navigator.clipboard.writeText(link.href);
+    status.textContent = 'Share link copied.';
+  } catch {
+    status.textContent = 'Use Share pair in URL, then copy the address from your browser.';
+  }
+});
 document.querySelector('#swap').addEventListener('click', () => {
   const next = swapColors({ foreground: foreground.value, background: background.value });
   foreground.value = next.foreground; background.value = next.background; update();
